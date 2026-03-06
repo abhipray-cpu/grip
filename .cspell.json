@@ -1,0 +1,26 @@
+{
+  "version": "0.2",
+  "words": [
+    "abhipray",
+    "bidistream",
+    "circuitbreaker",
+    "clientstream",
+    "dynconfig",
+    "healthcheck",
+    "loadshed",
+    "ratelimit",
+    "redislimiter",
+    "serverstream",
+    "supervisortest",
+    "ierrors",
+    "prommetrics",
+    "otelmetrics",
+    "backpressure",
+    "noop",
+    "infertypeargs"
+  ],
+  "ignorePaths": [
+    "go.mod",
+    "go.sum"
+  ]
+}

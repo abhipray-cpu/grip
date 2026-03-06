@@ -1,0 +1,47 @@
+version: 2
+
+project_name: grip
+
+builds:
+  - skip: true
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+  groups:
+    - title: "Features"
+      regexp: '^feat'
+    - title: "Bug Fixes"
+      regexp: '^fix'
+    - title: "Performance"
+      regexp: '^perf'
+    - title: "Others"
+      order: 999
+
+release:
+  github:
+    owner: abhipray-cpu
+    name: grip
+  draft: false
+  prerelease: auto
+  name_template: "GRIP {{.Version}}"
+  header: |
+    ## What's Changed
+
+    GRIP — Graceful gRPC with Resilience, Isolation, and Parallelism.
+
+    ### Installation
+
+    ```bash
+    go get github.com/abhipray-cpu/grip@{{.Tag}}
+    ```
+  footer: |
+    **Full Changelog**: https://github.com/abhipray-cpu/grip/compare/{{.PreviousTag}}...{{.Tag}}
+
+announce:
+  skip: "true"
