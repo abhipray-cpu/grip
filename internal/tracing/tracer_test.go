@@ -124,7 +124,8 @@ func TestTracer_RecordEvent(t *testing.T) {
 			found = true
 			for _, attr := range event.Attributes {
 				if attr.Key == "grip.admission.result" && attr.Value.AsString() == "allowed" {
-					// good
+					// admission result logged correctly
+					_ = attr.Value.AsString()
 				}
 			}
 		}

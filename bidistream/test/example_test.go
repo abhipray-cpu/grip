@@ -115,8 +115,8 @@ func Example_bidirectionalStream() {
 	// 5) Normal bidirectional usage
 	// -----------------------------------------------------
 
-	receiver.Receive(ctx, 1, "key", 1)
-	sender.Send(ctx, 1, "key", 1)
+	_ = receiver.Receive(ctx, 1, "key", 1)
+	_ = sender.Send(ctx, 1, "key", 1)
 
 	// -----------------------------------------------------
 	// 6) Half-close semantics
@@ -127,10 +127,10 @@ func Example_bidirectionalStream() {
 	// - Outbound traffic is still allowed
 	//
 
-	receiver.Close()
+	_ = receiver.Close()
 
 	// Still valid: server → client
-	sender.Send(ctx, 2, "key", 2)
+	_ = sender.Send(ctx, 2, "key", 2)
 
 	// -----------------------------------------------------
 	// 7) Full close (server side)
@@ -141,7 +141,7 @@ func Example_bidirectionalStream() {
 	// - Further Send() calls fail
 	//
 
-	sender.Close()
+	_ = sender.Close()
 
 	err := sender.Send(ctx, 3, "key", 3)
 	fmt.Println("send after close:", err != nil)
@@ -159,8 +159,8 @@ func Example_bidirectionalStream() {
 	session.Shutdown(context.Canceled, true)
 
 	// Safe no-ops after shutdown
-	receiver.Close()
-	sender.Close()
+	_ = receiver.Close()
+	_ = sender.Close()
 
 	// -----------------------------------------------------
 	// 9) Termination guarantee

@@ -104,16 +104,6 @@ func (f *fakeOrdering) Close() {
 	f.closed.Store(true)
 }
 
-type fakeSupervisor[T any] struct {
-	calls int32
-	err   error
-}
-
-func (f *fakeSupervisor[T]) Execute(ctx context.Context, msg Message[T]) error {
-	atomic.AddInt32(&f.calls, 1)
-	return f.err
-}
-
 func TestNewEngine_PanicsOnNilOrdering(t *testing.T) {
 	defer func() {
 		if recover() == nil {

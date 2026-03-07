@@ -281,7 +281,7 @@ func TestEngine_E2E_KeyedFIFO(t *testing.T) {
 		mu.Lock()
 		admitA = append(admitA, len(admitA))
 		mu.Unlock()
-		engineA.Process(context.Background(), NewMessage(context.Background(), "1", 1))
+		_ = engineA.Process(context.Background(), NewMessage(context.Background(), "1", 1))
 	}()
 
 	go func() {
@@ -289,7 +289,7 @@ func TestEngine_E2E_KeyedFIFO(t *testing.T) {
 		mu.Lock()
 		admitB = append(admitB, len(admitB))
 		mu.Unlock()
-		engineB.Process(context.Background(), NewMessage(context.Background(), "1", 2))
+		_ = engineB.Process(context.Background(), NewMessage(context.Background(), "1", 2))
 	}()
 
 	go func() {
@@ -297,7 +297,7 @@ func TestEngine_E2E_KeyedFIFO(t *testing.T) {
 		mu.Lock()
 		admitA = append(admitA, len(admitA))
 		mu.Unlock()
-		engineA.Process(context.Background(), NewMessage(context.Background(), "2", 3))
+		_ = engineA.Process(context.Background(), NewMessage(context.Background(), "2", 3))
 	}()
 
 	go func() {
@@ -305,7 +305,7 @@ func TestEngine_E2E_KeyedFIFO(t *testing.T) {
 		mu.Lock()
 		admitB = append(admitB, len(admitB))
 		mu.Unlock()
-		engineB.Process(context.Background(), NewMessage(context.Background(), "2", 4))
+		_ = engineB.Process(context.Background(), NewMessage(context.Background(), "2", 4))
 	}()
 
 	mustFinish(t, time.Second, wg.Wait)

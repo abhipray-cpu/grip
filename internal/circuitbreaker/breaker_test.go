@@ -82,17 +82,17 @@ func TestBreaker_SuccessResets(t *testing.T) {
 	})
 
 	// 2 failures, then success
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordSuccess() // resets failure count
 
 	// 2 more failures — should NOT trip (reset happened)
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 
 	if cb.State() != circuitbreaker.StateClosed {

@@ -7,6 +7,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 )
 
 // ============================
@@ -121,5 +122,5 @@ func FailureKind(kind string) attribute.KeyValue {
 // NoopTracer returns a tracer that does nothing.
 // Useful for tests and when tracing is not configured.
 func NoopTracer() *Tracer {
-	return New(WithTracerProvider(trace.NewNoopTracerProvider()))
+	return New(WithTracerProvider(noop.NewTracerProvider()))
 }

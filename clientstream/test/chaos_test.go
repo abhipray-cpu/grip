@@ -30,7 +30,8 @@ Invariants tested:
 func TestClientStream_Chaos(t *testing.T) {
 	t.Parallel()
 
-	rand.Seed(time.Now().UnixNano())
+	// rand.Seed is unnecessary as of Go 1.20; random source is auto-seeded
+	_ = rand.Int() // ensure rand is used even if not calling Seed
 
 	const (
 		maxMessages = 200

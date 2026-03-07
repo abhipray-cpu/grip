@@ -48,7 +48,8 @@ func FuzzFIFOOrdering(f *testing.F) {
 					return
 				}
 				if release == nil {
-					t.Fatalf("nil release without error")
+					t.Error("nil release without error")
+					return
 				}
 
 				// release must be idempotent
@@ -125,7 +126,8 @@ func FuzzKeyedFIFOOrdering(f *testing.F) {
 					return
 				}
 				if release == nil {
-					t.Fatalf("nil release without error")
+					t.Error("nil release without error")
+					return
 				}
 
 				// idempotent release

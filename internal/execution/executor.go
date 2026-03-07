@@ -58,7 +58,7 @@ func (e *Executor) Execute(
 	// Step 3: Reapply deadline
 	// ----------------------------
 	runCtx := admissionCtx
-	var cancelDeadline func() = func() {}
+	var cancelDeadline = func() {}
 
 	if !postDeadline.IsZero() {
 		runCtx, cancelDeadline = ReapplyDeadline(admissionCtx, postDeadline)

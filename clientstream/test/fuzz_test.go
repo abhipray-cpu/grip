@@ -97,12 +97,13 @@ func FuzzClientStream(f *testing.F) {
 				release, err := gate.Admit(ctx, "")
 				if err != nil {
 					// Queue policy should not reject
-					t.Fatalf("unexpected admission error: %v", err)
+					t.Error("unexpected admission error:", err)
+					return
 				}
 				defer release()
 
 				if err := engine.Process(ctx, msg); err != nil {
-					t.Fatalf("execution error: %v", err)
+					t.Error("execution error:", err)
 				}
 			}()
 		}

@@ -140,7 +140,7 @@ func TestShedder_AdmitFromContext(t *testing.T) {
 
 	// Fill to 70%
 	for i := 0; i < 7; i++ {
-		s.Admit(loadshed.PriorityCritical)
+		_ = s.Admit(loadshed.PriorityCritical)
 	}
 
 	ctx := loadshed.WithPriority(context.Background(), loadshed.PriorityNormal)
@@ -163,8 +163,8 @@ func TestShedder_AdmitFromContext(t *testing.T) {
 func TestShedder_Utilization(t *testing.T) {
 	s := loadshed.NewShedder(loadshed.Config{Capacity: 10})
 
-	s.Admit(loadshed.PriorityCritical)
-	s.Admit(loadshed.PriorityCritical)
+	_ = s.Admit(loadshed.PriorityCritical)
+	_ = s.Admit(loadshed.PriorityCritical)
 
 	util := s.Utilization()
 	if util < 19.9 || util > 20.1 {
