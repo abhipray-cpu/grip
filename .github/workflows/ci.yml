@@ -1,0 +1,229 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+# Cancel in-flight runs for the same ref so only the latest commit runs.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # Stage 1: static analysis (fast, no build needed)
+  # ─────────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: gofmt check
+        run: |
+          if [ -n "$(gofmt -l .)" ]; then
+            echo "The following files are not gofmt-formatted:"
+            gofmt -l .
+            exit 1
+          fi
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=5m
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 2: build matrix (only after lint passes)
+  # ─────────────────────────────────────────────────────────────
+  build:
+    name: Build (Go ${{ matrix.go-version }}, ${{ matrix.os }})
+    needs: lint
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go-version: ['1.23', '1.24', '1.25']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Build
+        run: go build ./...
+
+      - name: Verify module
+        run: go mod verify
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 3: unit tests (only after build passes)
+  # ─────────────────────────────────────────────────────────────
+  unit-tests:
+    name: Unit Tests (Go ${{ matrix.go-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version: ['1.23', '1.24', '1.25']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Run unit tests
+        run: go test -v -timeout 120s ./...
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-go${{ matrix.go-version }}
+          path: "*.out"
+          if-no-files-found: ignore
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 4: race detector (only after unit tests pass)
+  # ─────────────────────────────────────────────────────────────
+  race:
+    name: Race Detector
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Run tests with race detector
+        run: go test -race -timeout 180s ./...
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 5: coverage (parallel to race, both need unit-tests)
+  # ─────────────────────────────────────────────────────────────
+  coverage:
+    name: Coverage
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Generate coverage report
+        run: go test -coverprofile=coverage.out -covermode=atomic -timeout 120s ./...
+
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.out
+          flags: unittests
+          name: grip-coverage
+          fail_ci_if_error: false
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 6: extended tests — chaos + amplifier
+  # Run on push to main/development OR on manual trigger.
+  # Depends on race passing so extended tests only run when core
+  # quality gates are green.
+  # ─────────────────────────────────────────────────────────────
+  chaos:
+    name: Chaos Tests
+    needs: race
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Run chaos tests
+        run: go test -v -run "Chaos|chaos" -timeout 60s ./...
+
+  amplifier:
+    name: Amplifier Tests
+    needs: race
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Run amplifier tests
+        run: go test -v -run "Amplifier|amplifier" -timeout 60s ./...
+
+  # ─────────────────────────────────────────────────────────────
+  # Stage 7: fuzz (scheduled daily + manual only — expensive)
+  # ─────────────────────────────────────────────────────────────
+  fuzz:
+    name: Fuzz Tests
+    needs: race
+    # Only run on schedule or manual dispatch — not every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Run fuzz tests (30s each)
+        run: |
+          go test ./backpressure/test      -fuzz=FuzzController_AcquireRelease      -fuzztime=30s -timeout 40s
+          go test ./bidistream/test        -fuzz=FuzzStreamStateTransitions          -fuzztime=30s -timeout 40s
+          go test ./clientstream/test      -fuzz=FuzzClientStream                   -fuzztime=30s -timeout 40s
+          go test ./internal/execution     -fuzz=FuzzExecutor_Execute               -fuzztime=30s -timeout 40s
+          go test ./internal/stream        -fuzz=FuzzFIFOOrdering                   -fuzztime=30s -timeout 40s
+          go test ./serverstream           -fuzz=FuzzServerStream_StreamSafety       -fuzztime=30s -timeout 40s
+          go test ./unary/test             -fuzz=FuzzUnary_E2E                      -fuzztime=30s -timeout 40s
+          go test ./supervisor/test        -fuzz=FuzzSupervisor_Run                 -fuzztime=30s -timeout 40s
+
+  # ─────────────────────────────────────────────────────────────
+  # Final sentinel job — release.yml uses this as its gate
+  # ─────────────────────────────────────────────────────────────
+  ci-pass:
+    name: CI Pass
+    needs: [lint, build, unit-tests, race, coverage, chaos, amplifier]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All CI gates passed ✅"
