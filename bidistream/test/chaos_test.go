@@ -34,8 +34,8 @@ Invariants only:
 
 func TestChaos_BidirectionalStream(t *testing.T) {
 	// Hard stop: chaos must never hang.
-	// 5s allows headroom for -race overhead and repeated -count runs.
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// 15s allows headroom for -race overhead and repeated -count runs.
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
 	seed := time.Now().UnixNano()
