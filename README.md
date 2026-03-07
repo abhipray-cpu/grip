@@ -4,9 +4,8 @@
   <p><strong>Graceful gRPC with Resilience, Isolation, and Parallelism</strong></p>
   <p>
     <a href="https://pkg.go.dev/github.com/abhipray-cpu/grip"><img src="https://pkg.go.dev/badge/github.com/abhipray-cpu/grip.svg" alt="Go Reference"></a>
-    <a href="https://github.com/abhipray-cpu/grip/actions/workflows/build.yml"><img src="https://github.com/abhipray-cpu/grip/actions/workflows/build.yml/badge.svg?branch=development" alt="Build"></a>
-    <a href="https://github.com/abhipray-cpu/grip/actions/workflows/tests.yml"><img src="https://github.com/abhipray-cpu/grip/actions/workflows/tests.yml/badge.svg?branch=development" alt="Tests"></a>
-    <a href="https://github.com/abhipray-cpu/grip/actions/workflows/lint.yml"><img src="https://github.com/abhipray-cpu/grip/actions/workflows/lint.yml/badge.svg?branch=development" alt="Lint"></a>
+    <a href="https://github.com/abhipray-cpu/grip/actions/workflows/ci.yml"><img src="https://github.com/abhipray-cpu/grip/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+    <a href="https://github.com/abhipray-cpu/grip/actions/workflows/release.yml"><img src="https://github.com/abhipray-cpu/grip/actions/workflows/release.yml/badge.svg" alt="Release"></a>
     <a href="https://goreportcard.com/report/github.com/abhipray-cpu/grip"><img src="https://goreportcard.com/badge/github.com/abhipray-cpu/grip" alt="Go Report Card"></a>
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/abhipray-cpu/grip" alt="License"></a>
   </p>
