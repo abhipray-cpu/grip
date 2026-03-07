@@ -217,7 +217,7 @@ func TestShedder_OnShed(t *testing.T) {
 
 	// Fill to 70%
 	for i := 0; i < 7; i++ {
-		s.Admit(loadshed.PriorityCritical)
+		_ = s.Admit(loadshed.PriorityCritical)
 	}
 
 	// Normal should be shed
@@ -244,7 +244,7 @@ func TestShedder_OnShedPanicRecovery(t *testing.T) {
 
 	// Fill to 80%
 	for i := 0; i < 4; i++ {
-		s.Admit(loadshed.PriorityCritical)
+		_ = s.Admit(loadshed.PriorityCritical)
 	}
 
 	// Should not panic even though callback panics

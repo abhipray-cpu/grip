@@ -61,7 +61,8 @@ func (h *chaosHandler) Handle(ctx context.Context, _ any) (any, error) {
 */
 
 func TestUnary_Chaos(t *testing.T) {
-	rand.Seed(time.Now().UnixNano())
+	// rand.Seed is unnecessary as of Go 1.20; random source is auto-seeded
+	_ = rand.Int() // ensure rand is used even if not calling Seed
 
 	const iterations = 200
 	const concurrency = 8

@@ -106,7 +106,7 @@ func TestBreaker_OpenToHalfOpen(t *testing.T) {
 		Timeout:          50 * time.Millisecond,
 	})
 
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 
 	if cb.State() != circuitbreaker.StateOpen {
@@ -135,14 +135,14 @@ func TestBreaker_HalfOpenToClosedOnSuccess(t *testing.T) {
 	})
 
 	// Trip open
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 	time.Sleep(20 * time.Millisecond)
 
 	// Transition to half-open + succeed
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordSuccess()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordSuccess()
 
 	if cb.State() != circuitbreaker.StateClosed {
