@@ -157,12 +157,12 @@ func TestBreaker_HalfOpenToOpenOnFailure(t *testing.T) {
 	})
 
 	// Trip open
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 	time.Sleep(20 * time.Millisecond)
 
 	// Transition to half-open
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure() // any failure in half-open → back to open
 
 	if cb.State() != circuitbreaker.StateOpen {
@@ -178,7 +178,7 @@ func TestBreaker_HalfOpenConcurrencyLimit(t *testing.T) {
 	})
 
 	// Trip open
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 	time.Sleep(20 * time.Millisecond)
 
@@ -206,11 +206,11 @@ func TestBreaker_Counters(t *testing.T) {
 		Timeout:          time.Hour,
 	})
 
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 
 	failures, successes := cb.Counters()
@@ -232,7 +232,7 @@ func TestBreaker_Reset(t *testing.T) {
 		Timeout:          time.Hour,
 	})
 
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 
 	if cb.State() != circuitbreaker.StateOpen {
@@ -269,12 +269,12 @@ func TestBreaker_OnStateChange(t *testing.T) {
 	})
 
 	// closed → open
-	cb.Allow()
+	_ = cb.Allow()
 	cb.RecordFailure()
 
 	// open → half-open
 	time.Sleep(20 * time.Millisecond)
-	cb.Allow()
+	_ = cb.Allow()
 
 	// half-open → open (failure)
 	cb.RecordFailure()
